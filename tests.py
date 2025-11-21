@@ -1,4 +1,6 @@
+import os
 import unittest
+from functions.get_file_content import get_file_content
 from functions.get_files_info import get_files_info
 
 
@@ -27,6 +29,33 @@ class TestGetFilesInfo(unittest.TestCase):
         print(result)
         err_msg = 'Error: Cannot list "../" as it is outside the permitted working directory'
         self.assertEqual(err_msg, result)
+    def test_main(self):
+        result = get_file_content(working_dir, "main.py")
+        print(result)
+
+    def test_calculator(self):
+        result = get_file_content(working_dir, "pkg/calculator.py")
+        print(result)
+
+    def test_file_outside_of_wd(self):
+        file_name = "/bin/cat"
+        result = get_file_content(working_dir, file_name)
+        file_path = os.path.abspath(os.path.join(
+            os.path.abspath('.'), working_dir, file_name
+        ))
+        print(result)
+        erro_msg = f'Error: Cannot read "{file_path}" as it is outside the permitted working directory'
+        self.assertIn(erro_msg, result)
+
+    def test_non_existent_file(self):
+        file_name = "pkg/does_not_exist.py"
+        result = get_file_content(working_dir, file_name)
+        file_path = os.path.abspath(os.path.join(
+            os.path.abspath('.'), working_dir, file_name
+        ))
+        print(result)
+        erro_msg = f'Error: File not found or is not a regular file: "{file_path}"'
+        self.assertIn(erro_msg, result)
 
 if __name__ == "__main__":
     unittest.main()
