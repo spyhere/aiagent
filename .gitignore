@@ -10,3 +10,6 @@ wheels/
 .venv
 
 .env
+**/pkg/*.txt
+calculator/*.txt
+
