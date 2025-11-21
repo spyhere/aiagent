@@ -2,10 +2,21 @@ import os
 import unittest
 from functions.get_file_content import get_file_content
 from functions.get_files_info import get_files_info
+from functions.write_file import write_file
 
 
 working_dir = "calculator"
 class TestGetFilesInfo(unittest.TestCase):
+    def test_successful_w_file(self):
+        result = write_file("calculator", "lorem.txt", "wait, this isn't lorem ipsum")
+        print(result)
+        result = write_file("calculator", "pkg/morelorem.txt", "lorem ipsum dolor sit amet")
+        print(result)
+
+    def test_out_of_wd_w_file(self):
+        result = write_file("calculator", "/tmp/temp.txt", "this should not be allowed")
+        print(result)
+
     def test_no_directory_arg(self):
         result = get_files_info(working_dir)
         print(result)
