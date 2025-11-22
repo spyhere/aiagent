@@ -2,16 +2,17 @@ import os
 import subprocess
 from google.genai.models import types
 from functions.helpers import get_validated_path
+from utils.error_messages import ErrorMessage
 
 
 def run_python_file(working_directory: str, file_path: str, args=[]):
     if  ("." not in file_path) or not file_path.split(".")[-1].endswith("py"):
-        return f'Error: "{file_path}" is not a Python file.'
+        return ErrorMessage.NOT_A_PYTHON_FILE(file_path)
     full_path, is_outside_root = get_validated_path(working_directory, file_path)
     if is_outside_root:
-        return f'Error: Cannot execute "{file_path}" as it is outside the permitted working directory'
+        return ErrorMessage.EXECUTE_OUTSIDE_WD(file_path)
     if not os.path.exists(full_path):
-        return f'Error: File "{file_path}" not found.'
+        return ErrorMessage.FILE_NOT_FOUND(file_path)
 
     completed_process = None
     try:
@@ -22,7 +23,7 @@ def run_python_file(working_directory: str, file_path: str, args=[]):
             text=True
         )
     except Exception as e:
-        return f"Error: executing Python file: {e}"
+        return ErrorMessage.ERROR_WHILE_EXECUTING(e)
 
     if completed_process.returncode != 0:
         return f"Process exited with code {completed_process.returncode}"

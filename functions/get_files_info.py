@@ -1,14 +1,15 @@
 import os
 from google.genai.models import types
 from functions.helpers import get_validated_path
+from utils.error_messages import ErrorMessage
 
 
 def get_files_info(working_directory, directory=".") -> str:
     full_path, is_outside_root = get_validated_path(working_directory, directory)
     if not os.path.isdir(full_path):
-        return f'Error: "{directory}" is not a directory'
+        return ErrorMessage.NOT_A_DIR(directory)
     if is_outside_root:
-        return f'Error: Cannot list "{directory}" as it is outside the permitted working directory'
+        return ErrorMessage.LIST_OUTSIDE_WD(directory)
 
     res = ""
     for it in os.listdir(full_path):

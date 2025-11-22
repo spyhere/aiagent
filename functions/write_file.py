@@ -1,12 +1,13 @@
 import os
 from google.genai.models import types
 from functions.helpers import get_validated_path
+from utils.error_messages import ErrorMessage
 
 
 def write_file(working_directory, file_path, content):
     full_file_path, is_outside_root = get_validated_path(working_directory, file_path)
     if is_outside_root:
-        return f'Error: Cannot write to "{full_file_path}" as it is outside the permitted working directory'
+        return ErrorMessage.WRITE_OUTSIDE_WD(full_file_path)
 
     splitted_path = full_file_path.split("/")
     dir_path = "/".join(splitted_path[:-1]) + "/"
@@ -16,7 +17,7 @@ def write_file(working_directory, file_path, content):
         with open(full_file_path, "w") as f:
             f.write(content)
     except Exception as e:
-        return f"Error: {e}"
+        return ErrorMessage.GENERIC(e)
     return f'Successfully wrote to "{file_path}" ({len(content)} characters written)'
 
 

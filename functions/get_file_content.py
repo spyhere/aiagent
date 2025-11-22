@@ -2,14 +2,15 @@ import os
 from google.genai.models import types
 from constants import MAX_CHARS
 from functions.helpers import get_validated_path
+from utils.error_messages import ErrorMessage
 
 
 def get_file_content(working_directory, file_path):
     full_file_path, is_outside_root = get_validated_path(working_directory, file_path)
     if is_outside_root:
-        return f'Error: Cannot read "{full_file_path}" as it is outside the permitted working directory'
+        return ErrorMessage.READ_OUTSIDE_WD(full_file_path)
     if not os.path.isfile(full_file_path):
-        return f'Error: File not found or is not a regular file: "{full_file_path}"'
+        return ErrorMessage.FILE_NOT_FOUND(full_file_path)
 
     content = None
     try:
@@ -19,7 +20,7 @@ def get_file_content(working_directory, file_path):
             if is_next_char:
                 content += f'[...File "{full_file_path}" truncated at 10000 characters]'
     except Exception as e:
-        return f"Error: {e}"
+        return ErrorMessage.GENERIC(e)
     return content
 
 schema_get_file_content = types.FunctionDeclaration(
