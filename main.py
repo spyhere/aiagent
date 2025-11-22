@@ -3,6 +3,7 @@ import sys
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
+from functions.call_function import call_function
 from functions.get_files_info import schema_get_files_info
 from functions.get_file_content import schema_get_file_content
 from functions.write_file import schema_write_file
@@ -35,6 +36,7 @@ available_functions = types.Tool(
 )
 
 messages = []
+called_functions = []
 def main(prompt, is_verbose):
     messages.append(types.Content(role="user", parts=[types.Part(text=prompt)]))
     if is_verbose:
@@ -47,7 +49,12 @@ def main(prompt, is_verbose):
     print(response.text)
     if response.function_calls:
         for func_call in response.function_calls:
-            print(f"Calling function: {func_call.name}({func_call.args})")
+            func_call.args
+            res = call_function(func_call, is_verbose)
+            if (not res.parts) or (not res.parts[0].function_response) or (not res.parts[0].function_response.response):
+                raise Exception('Error: expecting to have "response" property in the result of the function call.')
+            called_functions.append(res.parts[0])
+
     if is_verbose and response.usage_metadata:
         print(f"Prompt tokens: {response.usage_metadata.prompt_token_count}")
         print(f"Response tokens: {response.usage_metadata.candidates_token_count}")
