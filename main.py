@@ -49,7 +49,6 @@ def main(prompt, is_verbose):
     print(response.text)
     if response.function_calls:
         for func_call in response.function_calls:
-            func_call.args
             res = call_function(func_call, is_verbose)
             if (not res.parts) or (not res.parts[0].function_response) or (not res.parts[0].function_response.response):
                 raise Exception('Error: expecting to have "response" property in the result of the function call.')
