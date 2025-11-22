@@ -1,6 +1,8 @@
 import os
 import subprocess
 
+from google.genai.models import types
+
 
 def run_python_file(working_directory: str, file_path: str, args=[]):
     if  ("." not in file_path) or not file_path.split(".")[-1].endswith("py"):
@@ -31,4 +33,22 @@ def run_python_file(working_directory: str, file_path: str, args=[]):
         return "No output produced."
 
     return f"STDOUT: {completed_process.stdout}" if completed_process.stdout else f"STDERR: {completed_process.stderr}"
+
+schema_run_python_file = types.FunctionDeclaration(
+    name="run_python_file",
+    description="Run python file with or without arguments. File is relative to the working directory.",
+    parameters=types.Schema(
+        type=types.Type.OBJECT,
+        properties={
+            "file_path": types.Schema(
+                type=types.Type.STRING,
+                description="The relative path to the required file assuming working directory as the root."
+            ),
+            "args": types.Schema(
+                type=types.Type.ARRAY,
+                description="The array of strings that are treated as arguments for the given file to be run."
+            )
+        }
+    )
+)
 
