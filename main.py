@@ -4,6 +4,7 @@ from functools import reduce
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
+from constants import AI_MODEL, SYSTEM_PROMPT
 from functions.call_function import call_function
 from functions.get_files_info import schema_get_files_info
 from functions.get_file_content import schema_get_file_content
@@ -12,19 +13,6 @@ from functions.run_python_file import schema_run_python_file
 load_dotenv()
 api_key = os.environ.get("GEMINI_API_KEY")
 client = genai.Client(api_key=api_key)
-
-system_prompt = """
-You are a helpful AI coding agent.
-
-When a user asks a question or makes a request, make a function call plan. You can perform the following operations:
-
-- List files and directories
-- Read file contents
-- Execute Python files with optional arguments
-- Write or overwrite files
-
-All paths you provide should be relative to the working directory. You do not need to specify the working directory in your function calls as it is automatically injected for security reasons.
-"""
 
 available_functions = types.Tool(
     function_declarations=[
@@ -60,9 +48,9 @@ def get_f_result_from_part(part: types.Part) -> str:
 
 def ask_ai(messages: list[types.Content], called_functions: list[types.Part]):
     response = client.models.generate_content(
-        model="gemini-2.0-flash-001",
+        model=AI_MODEL,
         contents=messages,
-        config=types.GenerateContentConfig(system_instruction=system_prompt, tools=[available_functions])
+        config=types.GenerateContentConfig(system_instruction=SYSTEM_PROMPT, tools=[available_functions])
     )
     if response.candidates and response.candidates[0] and response.candidates[0].content:
         messages.append(response.candidates[0].content)
