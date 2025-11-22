@@ -5,9 +5,9 @@ from google.genai.models import types
 
 def write_file(working_directory, file_path, content):
     full_file_path = os.path.abspath(os.path.join(
-        os.path.abspath('.'), working_directory, file_path
+        working_directory, file_path
     ))
-    expected_prefix = os.path.join(os.path.abspath("."), working_directory)
+    expected_prefix = os.path.abspath(working_directory)
     if not full_file_path.startswith(expected_prefix):
         return f'Error: Cannot write to "{full_file_path}" as it is outside the permitted working directory'
 

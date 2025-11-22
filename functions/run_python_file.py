@@ -8,9 +8,9 @@ def run_python_file(working_directory: str, file_path: str, args=[]):
     if  ("." not in file_path) or not file_path.split(".")[-1].endswith("py"):
         return f'Error: "{file_path}" is not a Python file.'
     full_path = os.path.abspath(os.path.join(
-        os.path.abspath('.'), working_directory, file_path
+        working_directory, file_path
     ))
-    expected_prefix = os.path.join(os.path.abspath("."), working_directory)
+    expected_prefix = os.path.abspath(working_directory)
     if not full_path.startswith(expected_prefix):
         return f'Error: Cannot execute "{file_path}" as it is outside the permitted working directory'
     if not os.path.exists(full_path):
