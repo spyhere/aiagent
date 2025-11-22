@@ -3,6 +3,7 @@ from functions.get_file_content import get_file_content
 from functions.get_files_info import get_files_info
 from functions.run_python_file import run_python_file
 from functions.write_file import write_file
+from utils.error_messages import ErrorMessage
 
 
 functions_dict = {
@@ -27,7 +28,7 @@ def call_function(function_call_part, verbose=False):
             parts=[
                 types.Part.from_function_response(
                     name=function_name,
-                    response={"error": f"Unknown function: {function_name}"},
+                    response={"error": ErrorMessage.UNKNOWN_FUNC(function_name)},
                 )
             ],
         )

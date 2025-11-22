@@ -10,6 +10,7 @@ from functions.get_files_info import schema_get_files_info
 from functions.get_file_content import schema_get_file_content
 from functions.write_file import schema_write_file
 from functions.run_python_file import schema_run_python_file
+from utils.error_messages import ErrorMessage
 load_dotenv()
 api_key = os.environ.get("GEMINI_API_KEY")
 client = genai.Client(api_key=api_key)
@@ -38,7 +39,7 @@ def main(prompt, is_verbose):
         sys.exit(1)
 
 if len(sys.argv) < 2:
-    print("usage: Pass a second argument as a string for prompting")
+    print(ErrorMessage.MAIN_NO_SECOND_ARG)
     sys.exit(1)
 
 def get_f_result_from_part(part: types.Part) -> str:
@@ -58,7 +59,7 @@ def ask_ai(messages: list[types.Content], called_functions: list[types.Part]):
         for func_call in response.function_calls:
             res = call_function(func_call, is_verbose)
             if (not res.parts) or (not res.parts[0].function_response) or (not res.parts[0].function_response.response):
-                raise Exception('Error: expecting to have "response" property in the result of the function call.')
+                raise Exception(ErrorMessage.MAIN_NO_RESPONSE)
             called_functions.append(res.parts[0])
     elif response.text:
         print(response.text)
