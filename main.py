@@ -34,10 +34,9 @@ available_functions = types.Tool(
     ]
 )
 
+messages = []
 def main(prompt, is_verbose):
-    messages = [
-        types.Content(role="user", parts=[types.Part(text=prompt)])
-    ]
+    messages.append(types.Content(role="user", parts=[types.Part(text=prompt)]))
     if is_verbose:
         print(f"User prompt: {prompt}")
     response = client.models.generate_content(
