@@ -1,15 +1,13 @@
 import os
 import sys
-from functools import reduce
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
-from constants import AI_MODEL, SYSTEM_PROMPT
-from functions.call_function import call_function
 from functions.get_files_info import schema_get_files_info
 from functions.get_file_content import schema_get_file_content
 from functions.write_file import schema_write_file
 from functions.run_python_file import schema_run_python_file
+from utils.ask_ai import ask_ai
 from utils.error_messages import ErrorMessage
 
 
@@ -32,7 +30,7 @@ def main(prompt, is_verbose):
         print(f"User prompt: {prompt}")
     try:
         for _ in range(0,20):
-            res = ask_ai(client, messages, called_functions)
+            res = ask_ai(client, available_functions, messages, called_functions, is_verbose)
             if res:
                 break
     except Exception as e:
@@ -43,43 +41,10 @@ if len(sys.argv) < 2:
     print(ErrorMessage.MAIN_NO_SECOND_ARG)
     sys.exit(1)
 
-def get_f_result_from_part(part: types.Part) -> str:
-    if part.function_response and part.function_response.response:
-        return part.function_response.response["result"]
-    return ""
-
-def ask_ai(client: genai.Client, messages: list[types.Content], called_functions: list[types.Part]):
-    response = client.models.generate_content(
-        model=AI_MODEL,
-        contents=messages,
-        config=types.GenerateContentConfig(system_instruction=SYSTEM_PROMPT, tools=[available_functions])
-    )
-    if response.candidates and response.candidates[0] and response.candidates[0].content:
-        messages.append(response.candidates[0].content)
-    if response.function_calls:
-        for func_call in response.function_calls:
-            res = call_function(func_call, is_verbose)
-            if (not res.parts) or (not res.parts[0].function_response) or (not res.parts[0].function_response.response):
-                raise Exception(ErrorMessage.MAIN_NO_RESPONSE)
-            called_functions.append(res.parts[0])
-    elif response.text:
-        print(response.text)
-        return response.text
-
-    messages.append(types.Content(
-        role="user",
-        parts=[types.Part(text=reduce(lambda acc, n: acc + get_f_result_from_part(n) + "\n", called_functions, ""))]
-    ))
-    if is_verbose and response.usage_metadata:
-        print(f"Prompt tokens: {response.usage_metadata.prompt_token_count}")
-        print(f"Response tokens: {response.usage_metadata.candidates_token_count}")
 
 if __name__ == "__main__":
-    is_verbose = False
-    if len(sys.argv) == 3:
-        if sys.argv[2] == "--verbose":
-            is_verbose = True
-        else:
-            print(f"unkown argument: {sys.argv[2]}")
-            sys.exit(1)
+    if not sys.argv[1]:
+        print("Provide the prompt.")
+        sys.exit(1)
+    is_verbose = "--verbose" in sys.argv
     main(sys.argv[1], is_verbose)
