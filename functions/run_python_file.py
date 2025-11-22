@@ -46,7 +46,10 @@ schema_run_python_file = types.FunctionDeclaration(
             ),
             "args": types.Schema(
                 type=types.Type.ARRAY,
-                description="The array of strings that are treated as arguments for the given file to be run."
+                items=types.Schema(
+                    type=types.Type.STRING,
+                    description="The array of strings that are treated as arguments for the given file to be run."
+                )
             )
         }
     )
