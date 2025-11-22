@@ -2,11 +2,42 @@ import os
 import unittest
 from functions.get_file_content import get_file_content
 from functions.get_files_info import get_files_info
+from functions.run_python_file import run_python_file
 from functions.write_file import write_file
 
 
 working_dir = "calculator"
 class TestGetFilesInfo(unittest.TestCase):
+    def test_succ_run_file(self):
+        result = run_python_file(working_dir, "main.py")
+        print(result)
+
+    def test_succ_run_file_with_args(self):
+        result = run_python_file(working_dir, "main.py", ["3 + 5"])
+        print(result)
+
+    def test_succ_run_tests(self):
+        result = run_python_file(working_dir, "tests.py")
+        print(result)
+
+    def test_fail_run_outside_of_wd(self):
+        result = run_python_file(working_dir, "../main.py")
+        print(result)
+        self.assertIn("Error:", result)
+        self.assertIn("as it is outside the permitted working directory", result)
+
+    def test_fail_run_no_file(self):
+        result = run_python_file(working_dir, "nonexistent.py")
+        print(result)
+        self.assertIn("Error: File", result)
+        self.assertIn("not found", result)
+
+    def test_fail_run_not_python_file(self):
+        result = run_python_file(working_dir, "lorem.txt")
+        print(result)
+        self.assertIn("Error:", result)
+        self.assertIn("is not a Python file.", result)
+    
     def test_successful_w_file(self):
         result = write_file("calculator", "lorem.txt", "wait, this isn't lorem ipsum")
         print(result)
