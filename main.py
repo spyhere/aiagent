@@ -11,9 +11,7 @@ from functions.get_file_content import schema_get_file_content
 from functions.write_file import schema_write_file
 from functions.run_python_file import schema_run_python_file
 from utils.error_messages import ErrorMessage
-load_dotenv()
-api_key = os.environ.get("GEMINI_API_KEY")
-client = genai.Client(api_key=api_key)
+
 
 available_functions = types.Tool(
     function_declarations=[
@@ -25,13 +23,16 @@ available_functions = types.Tool(
 )
 
 def main(prompt, is_verbose):
+    load_dotenv()
+    api_key = os.environ.get("GEMINI_API_KEY")
+    client = genai.Client(api_key=api_key)
     messages: list[types.Content] = [types.Content(role="user", parts=[types.Part(text=prompt)])]
     called_functions: list[types.Part] = []
     if is_verbose:
         print(f"User prompt: {prompt}")
     try:
         for _ in range(0,20):
-            res = ask_ai(messages, called_functions)
+            res = ask_ai(client, messages, called_functions)
             if res:
                 break
     except Exception as e:
@@ -47,7 +48,7 @@ def get_f_result_from_part(part: types.Part) -> str:
         return part.function_response.response["result"]
     return ""
 
-def ask_ai(messages: list[types.Content], called_functions: list[types.Part]):
+def ask_ai(client: genai.Client, messages: list[types.Content], called_functions: list[types.Part]):
     response = client.models.generate_content(
         model=AI_MODEL,
         contents=messages,
