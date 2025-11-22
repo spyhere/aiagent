@@ -1,9 +1,8 @@
 import os
-
 from google.genai.models import types
+from constants import MAX_CHARS
 
 
-MAX_CHARS = 10000
 def get_file_content(working_directory, file_path):
     full_file_path = os.path.abspath(os.path.join(
         working_directory, file_path
