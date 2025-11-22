@@ -1,14 +1,11 @@
 import os
-
 from google.genai.models import types
+from functions.helpers import get_validated_path
 
 
 def write_file(working_directory, file_path, content):
-    full_file_path = os.path.abspath(os.path.join(
-        working_directory, file_path
-    ))
-    expected_prefix = os.path.abspath(working_directory)
-    if not full_file_path.startswith(expected_prefix):
+    full_file_path, is_outside_root = get_validated_path(working_directory, file_path)
+    if is_outside_root:
         return f'Error: Cannot write to "{full_file_path}" as it is outside the permitted working directory'
 
     splitted_path = full_file_path.split("/")

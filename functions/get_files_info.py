@@ -1,15 +1,13 @@
 import os
 from google.genai.models import types
+from functions.helpers import get_validated_path
 
 
 def get_files_info(working_directory, directory=".") -> str:
-    full_path = os.path.abspath(os.path.join(
-        working_directory, directory
-    ))
+    full_path, is_outside_root = get_validated_path(working_directory, directory)
     if not os.path.isdir(full_path):
         return f'Error: "{directory}" is not a directory'
-    expected_prefix = os.path.abspath(working_directory)
-    if not full_path.startswith(expected_prefix):
+    if is_outside_root:
         return f'Error: Cannot list "{directory}" as it is outside the permitted working directory'
 
     res = ""

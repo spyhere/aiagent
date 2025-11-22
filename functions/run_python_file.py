@@ -1,17 +1,14 @@
 import os
 import subprocess
-
 from google.genai.models import types
+from functions.helpers import get_validated_path
 
 
 def run_python_file(working_directory: str, file_path: str, args=[]):
     if  ("." not in file_path) or not file_path.split(".")[-1].endswith("py"):
         return f'Error: "{file_path}" is not a Python file.'
-    full_path = os.path.abspath(os.path.join(
-        working_directory, file_path
-    ))
-    expected_prefix = os.path.abspath(working_directory)
-    if not full_path.startswith(expected_prefix):
+    full_path, is_outside_root = get_validated_path(working_directory, file_path)
+    if is_outside_root:
         return f'Error: Cannot execute "{file_path}" as it is outside the permitted working directory'
     if not os.path.exists(full_path):
         return f'Error: File "{file_path}" not found.'

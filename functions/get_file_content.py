@@ -1,14 +1,12 @@
 import os
 from google.genai.models import types
 from constants import MAX_CHARS
+from functions.helpers import get_validated_path
 
 
 def get_file_content(working_directory, file_path):
-    full_file_path = os.path.abspath(os.path.join(
-        working_directory, file_path
-    ))
-    expected_prefix = os.path.abspath(working_directory)
-    if not full_file_path.startswith(expected_prefix):
+    full_file_path, is_outside_root = get_validated_path(working_directory, file_path)
+    if is_outside_root:
         return f'Error: Cannot read "{full_file_path}" as it is outside the permitted working directory'
     if not os.path.isfile(full_file_path):
         return f'Error: File not found or is not a regular file: "{full_file_path}"'
