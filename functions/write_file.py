@@ -4,7 +4,7 @@ from functions.helpers import get_validated_path
 from utils.error_messages import ErrorMessage
 
 
-def write_file(working_directory, file_path, content):
+def write_file(working_directory: str, file_path: str, content: str) -> str:
     full_file_path, is_outside_root = get_validated_path(working_directory, file_path)
     if is_outside_root:
         return ErrorMessage.WRITE_OUTSIDE_WD(full_file_path)

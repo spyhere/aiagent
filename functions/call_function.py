@@ -14,7 +14,8 @@ functions_dict = {
 }
 working_directory = "./calculator"
 
-def call_function(function_call_part, verbose=False):
+def call_function(function_call_part: types.FunctionCall, verbose=False) -> types.Content:
+    assert function_call_part.name
     function_name = function_call_part.name
     args = function_call_part.args if function_call_part.args else {}
     if verbose:

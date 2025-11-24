@@ -5,7 +5,7 @@ from functions.helpers import get_validated_path
 from utils.error_messages import ErrorMessage
 
 
-def run_python_file(working_directory: str, file_path: str, args=[]):
+def run_python_file(working_directory: str, file_path: str, args: list[str]=[]) -> str:
     if  ("." not in file_path) or not file_path.split(".")[-1].endswith("py"):
         return ErrorMessage.NOT_A_PYTHON_FILE(file_path)
     full_path, is_outside_root = get_validated_path(working_directory, file_path)

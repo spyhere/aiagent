@@ -5,7 +5,7 @@ from functions.helpers import get_validated_path
 from utils.error_messages import ErrorMessage
 
 
-def get_file_content(working_directory, file_path):
+def get_file_content(working_directory: str, file_path: str) -> str:
     full_file_path, is_outside_root = get_validated_path(working_directory, file_path)
     if is_outside_root:
         return ErrorMessage.READ_OUTSIDE_WD(full_file_path)

@@ -20,7 +20,7 @@ available_functions = types.Tool(
     ]
 )
 
-def main(prompt, is_verbose):
+def main(prompt: str, is_verbose = False):
     load_dotenv()
     api_key = os.environ.get("GEMINI_API_KEY")
     client = genai.Client(api_key=api_key)
